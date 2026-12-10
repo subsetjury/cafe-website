@@ -1,7 +1,7 @@
 # Quản lý quán café – khung ứng dụng (Nhóm 8)
 
 React (Vite) + Tailwind CSS v4 cho frontend, Node.js + Express cho backend.
-Đã có: Layout + Sidebar, đăng nhập thật (tên đăng nhập, mật khẩu), phân quyền theo từng tài khoản, và các phân hệ UC01 đến UC20.
+Đã có: Layout + Sidebar, đăng nhập thật (tên đăng nhập, mật khẩu), phân quyền theo từng tài khoản, và đầy đủ 6 phân hệ từ UC01 đến UC23.
 
 ## Chạy thử
 
@@ -63,7 +63,8 @@ server/src
   routes/thucDon.js        /api/thuc-don  (UC13–UC16)
   routes/nhanSu.js         /api/nhan-su   (UC17–UC20)
   routes/kho.js            /api/kho       (UC09–UC12)
-  services/                nghiệp vụ: ban, hoaDon, thanhToan, datBan, kho, thucDon, khuyenMai, nhanSu, taiKhoan;
+  routes/thongKe.js        /api/thong-ke  (UC21–UC23)
+  services/                nghiệp vụ: ban, hoaDon, thanhToan, datBan, kho, thucDon, khuyenMai, nhanSu, taiKhoan, thongKe;
                            đăng nhập: xacThuc, matKhau, token; dùng chung: inventory, pricing, menu
 client/src
   config/navigation.js     danh mục 23 UC: nhóm, đường dẫn, tên, mô tả
@@ -75,7 +76,9 @@ client/src
   pages/kho/               màn hình UC09–UC12
   pages/thuc-don/          màn hình UC13–UC16
   pages/nhan-su/           màn hình UC17–UC20
+  pages/thong-ke/          màn hình UC21–UC23
   lib/api.js               hàm gọi /api, tự gắn token
+  lib/csv.js               xuất báo cáo Excel (CSV chuẩn UTF-8 BOM)
 ```
 
 ## Thêm chức năng cho một use case
@@ -167,7 +170,6 @@ API nằm dưới `/api/kho` (`server/src/routes/kho.js`), nghiệp vụ ở `se
 
 - Điều chỉnh tồn (kiểm kê, hao hụt): sổ `BienDongKho` đã có loại "Điều chỉnh" nhưng chưa có màn hình.
 - Sửa / xóa nhà cung cấp.
-- Thống kê nhập kho và báo cáo tồn kho theo thời điểm (UC22, UC23).
 
 ## Phân hệ Thực đơn & Khuyến mãi (UC13 – UC16)
 
@@ -222,15 +224,33 @@ API nằm dưới `/api/nhan-su` (`server/src/routes/nhanSu.js`), nghiệp vụ 
 - Nhật ký thao tác (ai đổi gì lúc nào).
 - Nghỉ phép, chấm công, phân ca theo chức vụ hoặc vị trí.
 
+## Phân hệ Thống kê báo cáo (UC21 – UC23)
+
+Dành cho tài khoản có các quyền UC21–UC23 (mặc định là Quản lý):
+
+| Màn hình | UC | Nội dung |
+| --- | --- | --- |
+| Thống kê doanh thu (`/thong-ke/doanh-thu`) | UC21 | Lọc nhanh hoặc chọn khoảng ngày, gom nhóm theo ngày / tháng / năm; 4 chỉ số tổng quan (thực thu, số hóa đơn, giảm giá, hóa đơn hủy), biểu đồ cột, cơ cấu hình thức thanh toán, doanh thu theo nhân viên, top món bán chạy; xuất Excel (CSV) và in báo cáo |
+| Báo cáo nhập kho (`/thong-ke/nhap-kho`) | UC22 | Lọc theo khoảng ngày, nhà cung cấp và nguyên vật liệu; xem theo 3 góc nhìn (danh sách phiếu nhập + chi tiết từng phiếu, tổng hợp theo nguyên vật liệu kèm đơn giá bình quân, tổng hợp theo nhà cung cấp); xuất Excel (CSV) và in báo cáo |
+| Báo cáo tồn kho (`/thong-ke/ton-kho`) | UC23 | Tái dựng số tồn kho tại cuối một ngày bất kỳ từ sổ `BienDongKho`, hiển thị nhập / xuất lũy kế, thanh mức tồn và cảnh báo dưới mức tối thiểu / tồn quá nhiều kèm lượng thiếu hoặc vượt; xuất Excel (CSV) và in báo cáo |
+
+API nằm dưới `/api/thong-ke` (`server/src/routes/thongKe.js`), nghiệp vụ ở `server/src/services/thongKe.js`.
+
+### Quy ước nghiệp vụ đã chọn
+
+- **Doanh thu thực thu (UC21)** chỉ tính trên hóa đơn ở trạng thái `Đã thanh toán` theo `thoi_gian_thanh_toan`; hóa đơn hủy được đếm riêng để theo dõi. Doanh thu theo món tính trên các dòng chi tiết còn hiệu lực trước khuyến mãi.
+- **Tồn kho theo thời điểm (UC23)** được cộng dồn từ `BienDongKho` với điều kiện `thoi_gian <= <ngày mốc> 23:59:59`, khớp hoàn toàn với tồn hiện tại và cho phép tra cứu ngược lại bất kỳ ngày quá khứ nào.
+- **Xuất báo cáo** tạo file `.csv` có UTF-8 BOM (`client/src/lib/csv.js`) để mở thẳng bằng Excel không bị lỗi font tiếng Việt; nút **In báo cáo** dùng vùng `.print-report` khổ A4.
+
 ## Kiểm thử
 
 Chạy trong thư mục `server` (Node 22.13 trở lên):
 
 | Lệnh | Nội dung |
 | --- | --- |
-| `npm test` | 90 kịch bản nghiệp vụ trên SQLite trong bộ nhớ: 20 bán hàng (UC01–UC04), 16 đặt bàn và khách hàng (UC05–UC08), 12 kho (UC09–UC12), 15 thực đơn và khuyến mãi (UC13–UC16), 16 nhân sự, tài khoản, phân quyền (UC17–UC20), 11 đăng nhập và bảo mật phiên. Kiểm tra luồng chính, luồng ngoại lệ và các bất biến: tồn kho luôn bằng tổng sổ biến động, tổng tiền hóa đơn và tổng phiếu nhập khớp chi tiết |
-| `npm run test:e2e` | 136 kiểm tra qua HTTP thật (route, phân quyền, mã lỗi) trên SQLite trong bộ nhớ, dùng Express giả ở `testing/miniExpress.js` |
-| `npm run smoke` | Cùng bộ 136 kiểm tra nhưng nhắm vào **server đang chạy** (SQLite hoặc MySQL). Tạo dữ liệu thật; chạy `npm run db:reset` để về dữ liệu mẫu |
+| `npm test` | 93 kịch bản nghiệp vụ trên SQLite trong bộ nhớ: 20 bán hàng (UC01–UC04), 16 đặt bàn và khách hàng (UC05–UC08), 12 kho (UC09–UC12), 15 thực đơn và khuyến mãi (UC13–UC16), 16 nhân sự, tài khoản, phân quyền (UC17–UC20), 3 thống kê báo cáo (UC21–UC23), 11 đăng nhập và bảo mật phiên. Kiểm tra luồng chính, luồng ngoại lệ và các bất biến: tồn kho luôn bằng tổng sổ biến động, tổng tiền hóa đơn và tổng phiếu nhập khớp chi tiết |
+| `npm run test:e2e` | 141 kiểm tra qua HTTP thật (route, phân quyền, mã lỗi) trên SQLite trong bộ nhớ, dùng Express giả ở `testing/miniExpress.js` |
+| `npm run smoke` | Cùng bộ 141 kiểm tra nhưng nhắm vào **server đang chạy** (SQLite hoặc MySQL). Tạo dữ liệu thật; chạy `npm run db:reset` để về dữ liệu mẫu |
 
 Chưa có kiểm thử tự động cho giao diện. Hướng dẫn chạy thử trên trình duyệt: `KIEM-THU.md`.
 
