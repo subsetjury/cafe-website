@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  /* Giấy mỹ thuật & viền mảnh */
+  --color-paper: #FAF7F2;
+  --color-line: #E6DEC8;
+  --color-ink: #2C1E18;      /* nâu gỗ gụ */
+  --color-mute: #7A6E62;
+
+  /* Xanh rêu cổ điển kiểu Anh (màu chính, sidebar) */
+  --color-espresso: #1E352F;
+  --color-espresso-dark: #15261F;
+  --color-espresso-soft: #3B5249;
+
+  /* Vàng đồng cổ (màu nhấn) */
+  --color-brass: #C59B27;
+  --color-brass-light: #D4A373;
+  --color-brass-dark: #8A6A12;
+  --color-brass-soft: #F4ECD6;
+
+  --shadow-card: 0 1px 2px rgb(44 30 24 / 0.05), 0 4px 14px rgb(44 30 24 / 0.06);
+  --shadow-pop: 0 2px 6px rgb(44 30 24 / 0.08), 0 10px 28px rgb(44 30 24 / 0.14);
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-serif); }
+  :focus-visible { outline: 2px solid var(--color-brass); outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-white shadow-card; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+      disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none;
+  }
+  .btn-primary { @apply bg-espresso text-white shadow-sm hover:bg-espresso-soft; }
+  .btn-accent { @apply bg-brass text-espresso-dark shadow-sm hover:bg-brass-light; }
+  .btn-outline { @apply border border-line bg-white text-ink hover:border-brass/60 hover:bg-brass-soft/60; }
+  .btn-danger { @apply bg-red-800 text-white hover:bg-red-900; }
+  .btn-lg { @apply px-5 py-3.5 text-base; }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-mute
+      focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/25;
+  }
+
+  /* Đường kẻ trang trí: ──── ✦ ──── */
+  .ornament { @apply flex items-center gap-3 text-brass; }
+  .ornament::before, .ornament::after { content: ""; @apply h-px flex-1 bg-current opacity-40; }
+}
+
+/* In bill (khổ 80mm) và in báo cáo thống kê (toàn trang A4) */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area *, .print-report, .print-report * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 80mm; border: 0; box-shadow: none; }
+  .print-report { position: absolute; left: 0; top: 0; width: 100%; border: 0; box-shadow: none; }
+  .no-print { display: none !important; }
+}

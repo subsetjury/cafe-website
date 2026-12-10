@@ -1,0 +1,23 @@
+{
+  "name": "cafe-server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test",
+    "db:reset": "node scripts/resetDb.js",
+    "smoke": "node scripts/smoke.mjs",
+    "test:e2e": "node --import ./testing/register.mjs testing/e2e.mjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.4"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
